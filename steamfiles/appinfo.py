@@ -26,7 +26,7 @@ def load(fp, wrapper=dict):
     :param wrapper: A wrapping object for key-value pairs.
     :return: An Ordered Dictionary with Appinfo data.
     """
-    return loads(fp.read(), wrapper=wrapper)
+    pass
 
 
 def loads(data, wrapper=dict):
@@ -36,10 +36,7 @@ def loads(data, wrapper=dict):
     :param wrapper: A wrapping object for key-value pairs.
     :return: An Ordered Dictionary with Appinfo data.
     """
-    if not isinstance(data, (bytes, bytearray)):
-        raise TypeError('can only load a bytes-like object as an Appinfo but got ' + type(data).__name__)
-
-    return AppinfoDecoder(data, wrapper=wrapper).decode()
+    pass
 
 
 def dump(obj, fp):
@@ -48,7 +45,7 @@ def dump(obj, fp):
     :param obj: A dictionary to serialize.
     :param fp: A file object.
     """
-    fp.write(dumps(obj))
+    pass
 
 
 def dumps(obj):
@@ -57,10 +54,7 @@ def dumps(obj):
     :param obj: A dictionary to serialize.
     :return:
     """
-    if not isinstance(obj, dict):
-        raise TypeError('can only dump a dictionary as an Appinfo but got ' + type(obj).__name__)
-
-    return b''.join(AppinfoEncoder(obj).iter_encode())
+    pass
 
 
 class AppinfoDecoder:
@@ -169,30 +163,13 @@ class AppinfoDecoder:
         return subsection
 
     def make_custom_reader(self, fmt, single_value=False):
-        custom_struct = struct.Struct(fmt)
-
-        def return_many():
-            result = custom_struct.unpack_from(self.data, self.offset)
-            self.offset += custom_struct.size
-            return result
-
-        def return_one():
-            result = custom_struct.unpack_from(self.data, self.offset)
-            self.offset += custom_struct.size
-            return result[0]
-
-        if single_value:
-            return return_one
-        else:
-            return return_many
+        pass
 
     def read_int32(self):
-        number = self._read_int32()
-        return Integer(data=number, size=32)
+        pass
 
     def read_int64(self):
-        number = self._read_int64()
-        return Integer(data=number, size=64)
+        pass
 
     def read_byte(self):
         byte = self.data[self.offset]
@@ -224,77 +201,17 @@ class AppinfoEncoder:
 
     def iter_encode(self):
         # VDF Header
-        yield struct.pack('<2I', self.data[b'__vdf_version'], self.data[b'__vdf_universe'])
-
-        for app_id, app_data in self.data.items():
-            # Don't encode internal variables.
-            if app_id in (b'__vdf_version', b'__vdf_universe'):
-                continue
-
-            # Game Header
-            yield struct.pack('<I', app_id)
-            yield struct.pack('<3IQ20sI', app_data['size'], app_data['state'],
-                              app_data['last_update'], app_data['access_token'],
-                              app_data['checksum'], app_data['change_number'])
-
-            # Once again, new VDF format is much simpler.
-            if self.version == 0x07564427:
-                yield from self.iter_encode_section(app_data['sections'])
-            else:
-                for section_name, section_data in app_data['sections'].items():
-                    # Delete '_section_id' from the dictionary, as it was placed there by
-                    # the decoding class only to preserve the section id number.
-                    section_id = section_data[b'__steamfiles_section_id']
-
-                    yield struct.pack('<H', section_id)
-                    yield self.encode_string(section_name)
-                    yield from self.iter_encode_section(section_data, root_section=True)
-
-                yield LAST_SECTION
-
-        yield LAST_APP
+        pass
 
     def iter_encode_section(self, section_data, root_section=False):
-        for key, value in section_data.items():
-            if key == b'__steamfiles_section_id':
-                continue
-
-            # Encode different types using their corresponding generators.
-            if isinstance(value, dict):
-                yield TYPE_SECTION
-                yield self.encode_string(key)
-                yield from self.iter_encode_section(value)
-            elif isinstance(value, bytes):
-                yield TYPE_STRING
-                yield self.encode_string(key)
-                yield self.encode_string(value)
-            elif isinstance(value, Integer):
-                yield from self.encode_integer(key, value)
-            else:
-                raise TypeError('Unknown value type ' + type(value).__name__)
-
-        yield SECTION_END
-        if root_section:
-            # There's one additional 0x08 byte at the end of
-            # the root subsection.
-            yield SECTION_END
+        pass
 
     def encode_integer(self, key, value):
-        if value.size == 32:
-            yield TYPE_INT32
-            yield self.encode_string(key)
-            yield struct.pack('<I', value.data)
-        elif value.size == 64:
-            yield TYPE_INT64
-            yield self.encode_string(key)
-            yield struct.pack('<Q', value.data)
-        else:
-            raise TypeError('Unknown type of an Integer')
+        pass
 
     @staticmethod
     def encode_string(string):
         # A string with a NUL-byte at the end.
         # Example format for 'gameid': "7s".
         # The bytes packed with above format: b'gameid\x00'.
-        fmt = str(len(string) + 1) + 's'
-        return struct.pack(fmt, string)
+        pass

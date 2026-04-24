@@ -11,35 +11,7 @@ def loads(data, wrapper=dict):
     :param wrapper: A wrapping object for key-value pairs.
     :return: An Ordered Dictionary with ACF data.
     """
-    if not isinstance(data, str):
-        raise TypeError('can only load a str as an ACF but got ' + type(data).__name__)
-
-    parsed = wrapper()
-    current_section = parsed
-    sections = []
-
-    lines = (line.strip() for line in data.splitlines())
-
-    for line in lines:
-        try:
-            key, value = line.split(None, 1)
-            key = key.replace('"', '').lstrip()
-            value = value.replace('"', '').rstrip()
-        except ValueError:
-            if line == SECTION_START:
-                # Initialize the last added section.
-                current_section = _prepare_subsection(parsed, sections, wrapper)
-            elif line == SECTION_END:
-                # Remove the last section from the queue.
-                sections.pop()
-            else:
-                # Add a new section to the queue.
-                sections.append(line.replace('"', ''))
-            continue
-
-        current_section[key] = value
-
-    return parsed
+    pass
 
 
 def load(fp, wrapper=dict):
@@ -49,7 +21,7 @@ def load(fp, wrapper=dict):
     :param wrapper: A wrapping object for key-value pairs.
     :return: An Ordered Dictionary with ACF data.
     """
-    return loads(fp.read(), wrapper=wrapper)
+    pass
 
 
 def dumps(obj):
@@ -58,10 +30,7 @@ def dumps(obj):
     :param obj: A dictionary to serialize.
     :return: ACF data.
     """
-    if not isinstance(obj, dict):
-        raise TypeError('can only dump a dictionary as an ACF but got ' + type(obj).__name__)
-
-    return '\n'.join(_dumps(obj, level=0)) + '\n'
+    pass
 
 
 def dump(obj, fp):
@@ -70,7 +39,7 @@ def dump(obj, fp):
     :param obj: A dictionary to serialize.
     :param fp: A file object.
     """
-    fp.write(dumps(obj))
+    pass
 
 
 def _dumps(obj, level):
@@ -80,24 +49,7 @@ def _dumps(obj, level):
     :param level: Nesting level.
     :return: A List of strings.
     """
-    lines = []
-    indent = '\t' * level
-
-    for key, value in obj.items():
-        if isinstance(value, dict):
-            # [INDENT]"KEY"
-            # [INDENT]{
-            line = indent + '"{}"\n'.format(key) + indent + '{'
-            lines.append(line)
-            # Increase intendation of the nested dict
-            lines.extend(_dumps(value, level+1))
-            # [INDENT]}
-            lines.append(indent + '}')
-        else:
-            # [INDENT]"KEY"[TAB][TAB]"VALUE"
-            lines.append(indent + '"{}"'.format(key) + '\t\t' + '"{}"'.format(value))
-
-    return lines
+    pass
 
 
 def _prepare_subsection(data, sections, wrapper):
@@ -108,9 +60,4 @@ def _prepare_subsection(data, sections, wrapper):
     :param wrapper: A wrapping object for key-value pairs.
     :return: A newly created subsection.
     """
-    current = data
-    for i in sections[:-1]:
-        current = current[i]
-
-    current[sections[-1]] = wrapper()
-    return current[sections[-1]]
+    pass

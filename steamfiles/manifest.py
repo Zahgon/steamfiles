@@ -40,7 +40,7 @@ def load(fp, wrapper=dict):
     :param wrapper: A wrapping object for key-value pairs.
     :return: A dictionary with Manifest data.
     """
-    return loads(fp.read(), wrapper=wrapper)
+    pass
 
 
 def loads(data, wrapper=dict):
@@ -50,32 +50,7 @@ def loads(data, wrapper=dict):
     :param wrapper: A wrapping object for key-value pairs.
     :return: A dictionary with Manifest data.
     """
-    if not isinstance(data, (bytes, bytearray)):
-        raise TypeError('can only load a bytes-like object as a Manifest but got ' + type(data).__name__)
-
-    offset = 0
-    parsed = wrapper()
-    int32 = struct.Struct('<I')
-
-    while True:
-        msg_id, = int32.unpack_from(data, offset)
-        offset += int32.size
-
-        if msg_id == MSG_EOF:
-            break
-
-        msg_size, = int32.unpack_from(data, offset)
-        offset += int32.size
-
-        msg_data = data[offset:offset + msg_size]
-        offset += msg_size
-
-        message = MessageClass[msg_id]()
-        message.ParseFromString(msg_data)
-
-        parsed[MSG_NAMES[msg_id]] = wrapper(protobuf_to_dict(message))
-
-    return parsed
+    pass
 
 
 def dump(obj, fp):
@@ -84,7 +59,7 @@ def dump(obj, fp):
     :param obj: A dictionary to serialize.
     :param fp: A file object.
     """
-    fp.write(dumps(obj))
+    pass
 
 
 def dumps(obj):
@@ -93,24 +68,4 @@ def dumps(obj):
     :param obj: A dictionary to serialize.
     :return: A file object.
     """
-    if not isinstance(obj, dict):
-        raise TypeError('can only dump a dictionary as a Manifest but got ' + type(obj).__name__)
-
-    data = []
-    int32 = struct.Struct('<I')
-
-    for message_name in ('payload', 'metadata', 'signature'):
-        message_data = obj[message_name]
-        message_id = MSG_IDS[message_name]
-        message_class = MessageClass[message_id]
-        message = dict_to_protobuf(message_class, message_data)
-        message_bytes = message.SerializeToString()
-        message_size = len(message_bytes)
-
-        data.append(int32.pack(message_id))
-        data.append(int32.pack(message_size))
-        data.append(message_bytes)
-
-    # MSG_EOF marks the end of messages.
-    data.append(int32.pack(MSG_EOF))
-    return b''.join(data)
+    pass
